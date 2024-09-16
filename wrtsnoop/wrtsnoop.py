@@ -3,6 +3,9 @@
 ###
 ### Use RemoteExec and tcpdump to log TCP connections to a DB
 ###
+### Run this with something like "timeout 1h wrtsnoop.py > output-time.log"
+###
+
 
 import logging
 import time
@@ -71,7 +74,8 @@ connection stats to stdout."""
 
 if __name__ == '__main__':
     logFormat = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    logging.basicConfig(level=logging.INFO, format=logFormat)
+    #logging.basicConfig(level=logging.INFO, format=logFormat)
+    logging.basicConfig(level=logging.WARNING, format=logFormat)
     router = '192.168.1.1'
 
     wrt = WrtSnoop(router)
