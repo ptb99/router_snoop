@@ -62,3 +62,8 @@ target/
 # pyenv
 .python-version
 
+
+# Nix tools
+result
+flake.lock
+
