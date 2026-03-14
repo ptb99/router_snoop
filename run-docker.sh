@@ -8,5 +8,5 @@ IMAGE=router_snoop
 BASEDIR=`pwd`
 
 docker run -d --restart unless-stopped --name snoop_dog -p 8000:8000 \
-        --mount type=volume,src=snoop_db,dst=/usr/db \
+        --mount type=volume,src=snoop_db,dst=/opt/db \
         ${IMAGE}

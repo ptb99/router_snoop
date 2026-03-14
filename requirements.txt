@@ -1,5 +1,0 @@
-Django >= 4.0.2
-python-dateutil >= 2.8.2
-requests >= 2.25.1
-## for the wrtsnoop module (when we activate it)
-# paramiko >= 2.7.2

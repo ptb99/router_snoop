@@ -3,10 +3,16 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 import urllib.parse             # for quote()
 import datetime
-import pihole as ph
 
 # Create your views here.
 from .models import PiHoleAdmin
+from .pihole import PiHole6
+
+
+# 25 is decent num of entries per page, use a default length of 10 pages
+PAGESIZE = 25
+QUERYLEN = 250
+## better would be to map Paginator to start=N param and page on server-side
 
 
 def get_pihole_handle():
@@ -14,11 +20,8 @@ def get_pihole_handle():
     # There should only be 1 entry (the "active" one).  Maybe get the last?
     credentials = PiHoleAdmin.objects.get(pk=1)
 
-    pihole = ph.PiHole(credentials.name)
-    pihole.authenticate(credentials.passwd)
-    #pihole.refresh()
-    #print("DBG: pihole status= ", pihole.status)
-    return pihole
+    url = f'http://{credentials.name}/'
+    return PiHole6(url, credentials.passwd)
 
 
 class query(object):
@@ -28,26 +31,25 @@ class query(object):
 def convert_response(resp):
     """take JSON reply list from API and convert to our query model"""
     result = []
-    for i in resp:
+    for i in resp['queries']:
         obj = query()
-        obj.start = datetime.datetime.fromtimestamp(int(i[0]))
-        obj.querytype = i[1]
-        obj.host = i[2]
-        obj.src = i[3]
-        obj.ftl = i[4]
+        obj.start = datetime.datetime.fromtimestamp(i['time'])
+        obj.querytype = i['type']
+        obj.host = i['domain']
+        obj.src = i['client']['ip']
+        obj.ftl = i['status']
         result.append(obj)
-    # the JSON comes in time-order, but we'd like latest first
-    result.reverse()
+
     return result
 
 
 def index(request):
     pihole = get_pihole_handle()
-    queries = convert_response(pihole.getAllQueries())
+    queries = convert_response(pihole.get_queries(length=QUERYLEN))
 
     #queries = DnsQuery.objects.order_by('-start')
     ###
-    paginator = Paginator(queries, 25) # 25 items per page
+    paginator = Paginator(queries, PAGESIZE) # 25 items per page
 
     page = request.GET.get('page')
     try:
@@ -65,10 +67,11 @@ def index(request):
 
 def by_ip(request, ip):
     pihole = get_pihole_handle()
-    queries = convert_response(pihole.getAllQueries(client=ip))
+    queries = convert_response(pihole.get_queries(client_ip=ip, 
+                                                  length=QUERYLEN))
 
     #queries = DnsQuery.objects.filter(src__ip=ip).order_by('-start')
-    paginator = Paginator(queries, 25) # 25 items per page
+    paginator = Paginator(queries, PAGESIZE) # 25 items per page
 
     page = request.GET.get('page')
     try:
@@ -86,10 +89,11 @@ def by_ip(request, ip):
 
 def by_query(request, host):
     pihole = get_pihole_handle()
-    queries = convert_response(pihole.getAllQueries(domain=host))
+    queries = convert_response(pihole.get_queries(domain=host,
+                                                  length=QUERYLEN))
 
     #queries = DnsQuery.objects.filter(host=host).order_by('-start')
-    paginator = Paginator(queries, 25) # 25 items per page
+    paginator = Paginator(queries, PAGESIZE) # 25 items per page
 
     page = request.GET.get('page')
     try:
@@ -107,7 +111,8 @@ def by_query(request, host):
 
 def ip_summary(request, ip):
     pihole = get_pihole_handle()
-    queries = convert_response(pihole.getAllQueries(client=ip))
+    queries = convert_response(pihole.get_queries(client_ip=ip,
+                                                  length=QUERYLEN))
 
     # calc frequency distribution
     freq = {}

@@ -113,7 +113,7 @@
         for i in site-packages/manage.py site-packages/hosts \
                  site-packages/dns site-packages/dnspihole \
                  site-packages/logsnoop \
-                 /usr/db db/db.sqlite3 ; do
+                 /opt/db db/db.sqlite3 ; do
           ln -s $i /app/
         done
         ln -s /lib/python3.11/site-packages/pihole /app/
@@ -123,7 +123,7 @@
         Cmd = [ "runserver" "0.0.0.0:8000" ];
         #Cmd = [ "${pkgs.lib.getExe pkgs.bash}" ];
         WorkingDir = "/app";
-        Volumes = { "/usr/db" = { }; };
+        Volumes = { "/opt/db" = { }; };
         ExposedPorts = { "8000/tcp" = { }; };
       };
     };

@@ -51,17 +51,19 @@ old-logs/
 new-logs/
 
 pihole
-test-api.py
+test-api*
 
 # Sphinx documentation
 docs/_build/
 
-# PyBuilder
-target/
-
-# pyenv
+# UV-related stuff
 .python-version
-
+.venv
+venv
+build/
+dist/
+wheels/
+target/
 
 # Nix tools
 result
