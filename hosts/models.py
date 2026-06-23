@@ -1,4 +1,5 @@
 from django.db import models
+import ipaddress
 
 # Create your models here.
 
@@ -12,7 +13,19 @@ class MacAddr(models.Model):
 
 
 class IpAddr(models.Model):
-    ip = models.GenericIPAddressField()
+    ip = models.GenericIPAddressField(protocol="IPv4", unique=True)
+    ip_num = models.BigIntegerField(
+        null=True,
+        db_index=True,
+        editable=False
+    )
+
+    def save(self, *args, **kwargs):
+        self.ip_num = int(ipaddress.ip_address(self.ip))
+        super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ["ip_num"]
 
     def __str__(self):
         return str(self.ip)

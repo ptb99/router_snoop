@@ -52,7 +52,8 @@ def hostname(request):
                                           "mac__label",
                                           "name__host",
                                           "ip__ip").annotate(
-                                              Max("start")).order_by("name__host")
+                                              Max("start")
+                                          ).order_by("name__host")
     context = {
         'val_list' : binding_list
     }
@@ -65,7 +66,8 @@ def ip(request):
                                           "mac__label",
                                           "name__host",
                                           "ip__ip").annotate(
-                                              Max("start")).order_by("ip__ip")
+                                              Max("start")
+                                          ).order_by("ip__ip_num")
     context = {
         'val_list' : binding_list
     }
@@ -77,7 +79,8 @@ def mac(request):
                                           "mac__vendor",
                                           "mac__label",
                                           "ip__ip").annotate(
-                                              Max("start")).order_by("mac__mac")
+                                              Max("start")
+                                          ).order_by("mac__mac")
     #print("DBG: binding query = ", binding_list.query)
     context = {
         'val_list' : binding_list,
